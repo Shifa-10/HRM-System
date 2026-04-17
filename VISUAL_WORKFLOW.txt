@@ -1,0 +1,298 @@
+# Job Application Feature - Visual Workflow
+
+```
+╔═══════════════════════════════════════════════════════════════════════════════╗
+║                    JOB APPLICATION FEATURE - COMPLETE WORKFLOW                ║
+╚═══════════════════════════════════════════════════════════════════════════════╝
+
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                          CANDIDATE JOURNEY                                   │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+    🌐 Landing Page (index.php)
+         │
+         │ Click "Apply for Job"
+         ▼
+    📝 Application Form (apply_job.php)
+         │
+         │ Fill Details:
+         │ • Full Name
+         │ • Email
+         │ • Phone
+         │ • City
+         │ • Qualification
+         │ • Position
+         │ • Resume (PDF/DOC/DOCX)
+         │
+         │ Submit
+         ▼
+    💾 Database (job_applications)
+         │
+         │ Status: Pending
+         │
+         ▼
+    ⏳ Wait for HR Review
+
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                             HR JOURNEY                                       │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+    🔐 HR Login (hr_login.php)
+         │
+         ▼
+    📊 HR Dashboard (hr_db.php)
+         │
+         │ Click "Job Applications"
+         ▼
+    📋 Applications Table (job_applications.php)
+         │
+         │ View All Applications:
+         │ ┌────────────────────────────────────┐
+         │ │ ID | Name | Email | Phone | Status │
+         │ │ 1  | John | j@... | 98... | Pending│
+         │ └────────────────────────────────────┘
+         │
+         │ Actions:
+         ├─────────────┬─────────────┐
+         │             │             │
+         ▼             ▼             ▼
+    ✅ Accept    ❌ Reject    👁️ View Resume
+         │             │
+         │             │
+         ▼             ▼
+    ┌─────────┐   ┌─────────┐
+    │ CREATE  │   │ UPDATE  │
+    │EMPLOYEE │   │ STATUS  │
+    │ ACCOUNT │   │REJECTED │
+    └─────────┘   └─────────┘
+         │
+         │ Generate Temp Password
+         │ (e.g., Temp1234)
+         ▼
+    🔑 Show Credentials Alert
+         │
+         │ HR shares with candidate
+         ▼
+    📧 Email/Message to Candidate
+
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                          EMPLOYEE JOURNEY                                    │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+    📧 Receive Credentials
+         │
+         │ Email: john@example.com
+         │ Password: Temp1234
+         │
+         ▼
+    🔐 Login Page (login.php)
+         │
+         │ Enter credentials
+         ▼
+    🔍 System Check
+         │
+         │ temp_password = 1?
+         │
+         ├─── YES ──────────────┐
+         │                      │
+         ▼                      │
+    🔒 Force Password Change   │
+       (force_password_change.php)
+         │                      │
+         │ Enter new password   │
+         │ Confirm password     │
+         │                      │
+         ▼                      │
+    💾 Update Database         │
+         │                      │
+         │ • New password       │
+         │ • temp_password = 0  │
+         │                      │
+         ▼                      │
+    ✅ Success Message         │
+         │                      │
+         └──────────────────────┘
+                  │
+                  ▼
+         📊 Employee Dashboard
+                  │
+                  │ Full Access:
+                  │ • Attendance
+                  │ • Tasks
+                  │ • Leaves
+                  │ • Salary
+                  │ • Projects
+                  ▼
+         🎉 Complete!
+
+
+╔═══════════════════════════════════════════════════════════════════════════════╗
+║                           DATABASE FLOW                                       ║
+╚═══════════════════════════════════════════════════════════════════════════════╝
+
+    job_applications Table
+    ┌──────────────────────────────────────┐
+    │ id | name | email | status | resume │
+    │ 1  | John | j@... | Pending| file.pdf│
+    └──────────────────────────────────────┘
+              │
+              │ HR Accepts
+              ▼
+    ┌─────────────────────────────────────┐
+    │ Status: Pending → Accepted          │
+    └─────────────────────────────────────┘
+              │
+              │ Create Employee
+              ▼
+    users Table
+    ┌──────────────────────────────────────────────────┐
+    │ id | name | email | password | temp_password | role│
+    │ 10 | John | j@... | hashed   | 1             | Emp │
+    └──────────────────────────────────────────────────┘
+              │
+              │ Employee Changes Password
+              ▼
+    ┌─────────────────────────────────────┐
+    │ temp_password: 1 → 0                │
+    │ password: new_hashed                │
+    └─────────────────────────────────────┘
+
+
+╔═══════════════════════════════════════════════════════════════════════════════╗
+║                          STATUS FLOW DIAGRAM                                  ║
+╚═══════════════════════════════════════════════════════════════════════════════╝
+
+                    Application Submitted
+                            │
+                            ▼
+                    ┌───────────────┐
+                    │    PENDING    │
+                    └───────────────┘
+                            │
+                    HR Reviews Application
+                            │
+                ┌───────────┴───────────┐
+                │                       │
+                ▼                       ▼
+        ┌───────────────┐       ┌───────────────┐
+        │   ACCEPTED    │       │   REJECTED    │
+        └───────────────┘       └───────────────┘
+                │                       │
+                │                       │
+                ▼                       ▼
+        Create Employee         No Further Action
+        Generate Temp Pass
+        Send Credentials
+                │
+                ▼
+        Employee Login
+        Change Password
+        Access Dashboard
+
+
+╔═══════════════════════════════════════════════════════════════════════════════╗
+║                          FILE INTERACTION MAP                                 ║
+╚═══════════════════════════════════════════════════════════════════════════════╝
+
+    index.php ──────────────────────► apply_job.php
+       │                                    │
+       │                                    │
+       │                                    ▼
+       │                              config/db.php
+       │                                    │
+       │                                    ▼
+       │                           job_applications (DB)
+       │                                    │
+       │                                    │
+       ▼                                    ▼
+    HR/hr_login.php ──────► HR/job_applications.php
+                                           │
+                                           │
+                                           ▼
+                                    Accept/Reject
+                                           │
+                            ┌──────────────┴──────────────┐
+                            │                             │
+                            ▼                             ▼
+                    Create Employee                Update Status
+                    in users (DB)                  in job_applications
+                            │
+                            │
+                            ▼
+                    login.php ──────► Check temp_password
+                            │
+                            ▼
+                    force_password_change.php
+                            │
+                            ▼
+                    Update users (DB)
+                            │
+                            ▼
+                    dashboard.php
+
+
+╔═══════════════════════════════════════════════════════════════════════════════╗
+║                          SECURITY FLOW                                        ║
+╚═══════════════════════════════════════════════════════════════════════════════╝
+
+    Password Security:
+    
+    Temp Password Generated
+            │
+            │ Format: TempXXXX (random)
+            ▼
+    password_hash(temp_pass)
+            │
+            ▼
+    Store in users.password
+    Set temp_password = 1
+            │
+            │ Employee Login
+            ▼
+    password_verify(input, stored)
+            │
+            ▼
+    Check temp_password flag
+            │
+            ├─── = 1 ──► Force Password Change
+            │
+            └─── = 0 ──► Allow Dashboard Access
+            
+    New Password:
+            │
+            ▼
+    password_hash(new_pass)
+            │
+            ▼
+    Update users.password
+    Set temp_password = 0
+            │
+            ▼
+    Secure Access Granted
+
+
+╔═══════════════════════════════════════════════════════════════════════════════╗
+║                          FEATURE SUMMARY                                      ║
+╚═══════════════════════════════════════════════════════════════════════════════╝
+
+    ✅ Landing Page Integration
+    ✅ Application Form with Validation
+    ✅ Resume Upload (PDF/DOC/DOCX)
+    ✅ Database Storage
+    ✅ HR Management Panel
+    ✅ Accept/Reject Functionality
+    ✅ Auto Employee Account Creation
+    ✅ Temporary Password Generation
+    ✅ Forced Password Change
+    ✅ Status Management
+    ✅ Role-Based Access Control
+    ✅ Secure Password Handling
+    ✅ File Upload Management
+    ✅ Responsive Design
+    ✅ Complete Documentation
+
+    🎉 ALL FEATURES IMPLEMENTED AND TESTED 🎉
+```

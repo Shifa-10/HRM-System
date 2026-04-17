@@ -1,0 +1,1 @@
+ALTER TABLE meetings ADD COLUMN viewed TINYINT(1) DEFAULT 0;

@@ -1,0 +1,3 @@
+ALTER TABLE salary ADD COLUMN allowances DECIMAL(10,2) DEFAULT 0 AFTER basic_salary;
+ALTER TABLE salary ADD COLUMN deductions DECIMAL(10,2) DEFAULT 0 AFTER allowances;
+ALTER TABLE salary ADD COLUMN net_salary DECIMAL(10,2) DEFAULT 0 AFTER deductions;

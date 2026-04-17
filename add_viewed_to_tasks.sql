@@ -1,0 +1,2 @@
+ALTER TABLE task_assign ADD COLUMN viewed TINYINT(1) DEFAULT 0;
+ALTER TABLE task_assignments ADD COLUMN viewed TINYINT(1) DEFAULT 0;
